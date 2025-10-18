@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>URL Shortener</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #f0f2f5;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .main-container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            color: #1a73e8;
+            font-size: 2.5rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .url-form {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .url-input {
+            border: 2px solid #e1e4e8;
+            border-radius: 10px;
+            padding: 15px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .url-input:focus {
+            border-color: #1a73e8;
+            box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.2);
+        }
+
+        .btn-generate {
+            background-color: #1a73e8;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-generate:hover {
+            background-color: #e70f4c;
+            transform: all 3s ease-in-out;
+            transform: translateY(-2px);
+            color: #e1e4e8;
+        }
+
+        .table-container {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .table> :not(caption)>*>* {
+            padding: 1rem;
+        }
+
+        .table thead th {
+            background-color: #f8f9fa;
+            color: #1a73e8;
+            font-weight: 600;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        .stats-badge {
+            background-color: #e8f0fe;
+            color: #1a73e8;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="main-container">
+        <div class="header">
+            <h1><i class="fas fa-link me-2"></i>URL Shortener</h1>
+            <p class="text-muted">Shorten your long URLs instantly</p>
+        </div>
+
+        <div class="url-form">
+            <form action="/url" method="POST">
+                <div class="row align-items-center">
+                    <div class="col-md-9">
+                        <input type="url" name="url" class="form-control url-input"
+                            placeholder="Paste your long URL here..." required>
+                    </div>
+                    <div class="col-md-3">
+                        <button type="submit" class="btn btn-generate w-100">
+                            <i class="fas fa-cut me-2"></i>Generate Short URL
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th class="text-center">#</th>
+                        <th>Short URL</th>
+                        <th>Original URL</th>
+                        <th class="text-center">Clicks</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% if (urls && urls.length> 0) { %>
+                        <% urls.forEach((url, index)=> { %>
+                            <tr>
+                                <td class="text-center">
+                                    <%= index + 1 %>
+                                </td>
+                                <td>
+                                    <a href="http://localhost:4000/<%= url.shortId %>" class="text-decoration-none"
+                                        target="_blank">
+                                        <i class="fas fa-link me-2 text-primary"></i>
+                                        <%= url.shortId %>
+                                    </a>
+                                </td>
+                                <td class="text-truncate" style="max-width: 300px;">
+                                    <%= url.redirectURL %>
+                                </td>
+                                <td class="text-center">
+                                    <span class="stats-badge">
+                                        <i class="fas fa-chart-bar me-1"></i>
+                                        <%= url.visitHistory ? url.visitHistory.length : 0 %>
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                    <div class="btn-group">
+                                        <!-- <a href="/url/analytics/<%= url.shortId %>" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-chart-line me-1"></i>
+                                            Stats
+                                        </a> -->
+                                        <form action="/url/delete/<%= url.shortId %>" method="POST"
+                                            class="d-inline ms-2">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                <i class="fas fa-trash me-1"></i>
+                                                Delete
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            <% }); %>
+                                <% } else { %>
+                                    <tr>
+                                        <td colspan="5" class="text-center py-5">
+                                            <i class="fas fa-link text-muted mb-3" style="font-size: 2rem;"></i>
+                                            <p class="text-muted mb-0">No URLs yet. Create your first short URL above!
+                                            </p>
+                                        </td>
+                                    </tr>
+                                    <% } %>
+                </tbody>
+            </table>
+                        <p style="margin-bottom: 0px; color: #a3a1a1; font-size: 12px; text-align: end;">Design & Devlop by Shivam Negi</p>
+
+        </div>
+
+    </div>
+</body>
+
+</html>
+</form>
+</div>
+
+
+
+</body>
+
+</html>
